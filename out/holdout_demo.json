@@ -1,0 +1,52 @@
+{
+  "train_families": [
+    "llama-3",
+    "qwen2.5"
+  ],
+  "cal_family": "granite",
+  "per_model": [
+    {
+      "model": "RedHatAI/Mistral-Small-24B-Instruct-2501-FP8-dynamic",
+      "family": "mistral",
+      "scheme": "fp8_dynamic",
+      "n": 9,
+      "n_inside": 9,
+      "coverage": 1.0
+    },
+    {
+      "model": "RedHatAI/Mistral-Small-3.2-24B-Instruct-2506-NVFP4",
+      "family": "mistral",
+      "scheme": "nvfp4",
+      "n": 13,
+      "n_inside": 10,
+      "coverage": 0.7692307692307693
+    },
+    {
+      "model": "RedHatAI/gemma-2-9b-it-quantized.w4a16",
+      "family": "gemma-2",
+      "scheme": "w4a16",
+      "n": 6,
+      "n_inside": 5,
+      "coverage": 0.8333333333333334
+    },
+    {
+      "model": "RedHatAI/Qwen3-8B-quantized.w4a16",
+      "family": "qwen3",
+      "scheme": "w4a16",
+      "n": 11,
+      "n_inside": 8,
+      "coverage": 0.7272727272727273
+    },
+    {
+      "model": "RedHatAI/Qwen3-32B-FP8-dynamic",
+      "family": "qwen3",
+      "scheme": "fp8_dynamic",
+      "n": 11,
+      "n_inside": 9,
+      "coverage": 0.8181818181818182
+    }
+  ],
+  "pooled_n": 50,
+  "pooled_inside": 41,
+  "pooled_coverage": 0.82
+}

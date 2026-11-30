@@ -1,0 +1,469 @@
+{
+  "artifact": "per-scheme quantization accuracy-delta envelope",
+  "what_it_is": "the observed distribution of (quantized - original) accuracy in percentage points on OpenLLM-style benchmarks, per quantization scheme, with a split-conformal 90% interval: the centre is estimated on the fit side of a fixed checkpoint partition and the half-width from residuals on the disjoint calibration side, so the interval carries the split-conformal guarantee. Its strength is limited by the number of exchangeable units behind each width, which is 2 to 8 checkpoints per scheme. It is a calibrated historical baseline, NOT a per-model predictor.",
+  "built": "2026-10-07",
+  "alpha": 0.1,
+  "target": "acc_after - acc_before, percentage points",
+  "training_data": {
+    "source": "RedHatAI model cards on Hugging Face",
+    "rows": 823,
+    "checkpoints": 38,
+    "families": 6,
+    "benchmarks": 21
+  },
+  "validation": {
+    "leave_one_family_out": {
+      "rows": 823,
+      "calibration_families_per_row": 5.0,
+      "evaluations": 4115,
+      "coverage_two_sided": 0.9181,
+      "coverage_one_sided": 0.9572,
+      "note": "each row is scored once per calibration family, so evaluations are not independent rows"
+    },
+    "prospective_all_rows": {
+      "n": 188,
+      "inside": 176,
+      "coverage": 0.936,
+      "ci95": [
+        0.891,
+        0.967
+      ]
+    },
+    "prospective_strict": {
+      "n": 133,
+      "inside": 126,
+      "coverage": 0.947,
+      "ci95": [
+        0.895,
+        0.979
+      ]
+    },
+    "prospective_strict_note": "excludes rows whose family is in training, and Llama-4 (parser was adapted to that card family)",
+    "typed_not_recomputed": {
+      "provenance": "these come from FINDINGS.md and the last run of verify/independent_check.py, which needs the raw model cards; they are not recomputed here",
+      "coverage_bound_accounting_for_rejected_rows": [
+        0.875,
+        0.906
+      ],
+      "independent_reimplementation": {
+        "script": "verify/independent_check.py",
+        "shares_no_code_with_pipeline": true,
+        "delta_disagreements": 0,
+        "verdict_disagreements": 0,
+        "rows_compared": 186
+      }
+    }
+  },
+  "known_limitations": [
+    "No interval excludes zero, so the tool can never say a config WILL cost accuracy -- only that damage is probably bounded.",
+    "15 of 27 observed losses worse than 3pp fall BELOW the interval floor. Large degradations are exactly where it fails.",
+    "Trained only on checkpoints Red Hat chose to publish, so it underpredicts damage from an untuned recipe (outcome-truncated training data).",
+    "Reads exactly 2 inputs: quantization scheme, and size band via 4 size-dependent widths. It reads no family, benchmark or base accuracy.",
+    "Coverage verdicts (rank.classify_cell): 0 size cells refused (none); 6 size cells and 1 schemes (w8a16) have insufficient evidence (fewer than 3 checkpoints or a checkpoint-bootstrap interval straddling 85%): fp8|<2B, nvfp4|2-10B, w4a16|<2B, w8a16|<2B, w8a16|>10B, w8a8_int|<2B. An interval is still shown for an insufficient-evidence cell but flagged; only a refused cell has its interval withheld.",
+    "MoE and reasoning-distilled models are not separately validated."
+  ],
+  "schemes": {
+    "fp8": {
+      "label": "FP8 (8-bit float weights + activations, static scales)",
+      "n_observations": 80,
+      "n_checkpoints": 13,
+      "n_families": 3,
+      "mean_delta_pp": -0.382,
+      "median_delta_pp": -0.22,
+      "conformal_half_width_pp": 1.128,
+      "interval_90_pp": [
+        -1.51,
+        0.75
+      ],
+      "empirical_band_90_pp": [
+        -1.21,
+        0.2
+      ],
+      "worst_observed_delta_pp": -1.9,
+      "coverage": {
+        "state": "trusted",
+        "one_sided": 0.9475,
+        "two_sided": 0.925,
+        "bootstrap_90_pct": [
+          90.88607594936708,
+          98.0722891566265
+        ],
+        "rows": 80,
+        "checkpoints": 13,
+        "scored_pairs": 400,
+        "worst_family": "mistral",
+        "worst_family_one_sided": 0.8556,
+        "by_size_band": {
+          "<2B": {
+            "state": "insufficient_evidence",
+            "checkpoints": 1,
+            "rows": 6,
+            "one_sided": 1.0,
+            "boot90": [
+              100.0,
+              100.0
+            ]
+          },
+          "2-10B": {
+            "state": "trusted",
+            "checkpoints": 6,
+            "rows": 37,
+            "one_sided": 0.9513513513513514,
+            "boot90": [
+              90.0,
+              100.0
+            ]
+          },
+          ">10B": {
+            "state": "trusted",
+            "checkpoints": 6,
+            "rows": 37,
+            "one_sided": 0.9351351351351351,
+            "boot90": [
+              86.85714285714286,
+              99.0
+            ]
+          }
+        }
+      },
+      "excludes_zero": false,
+      "warning": null
+    },
+    "fp8_dynamic": {
+      "label": "FP8-dynamic (8-bit float, dynamic activation scales)",
+      "n_observations": 200,
+      "n_checkpoints": 22,
+      "n_families": 5,
+      "mean_delta_pp": -0.027,
+      "median_delta_pp": -0.085,
+      "conformal_half_width_pp": 1.193,
+      "interval_90_pp": [
+        -1.22,
+        1.17
+      ],
+      "empirical_band_90_pp": [
+        -1.18,
+        1.73
+      ],
+      "worst_observed_delta_pp": -8.72,
+      "coverage": {
+        "state": "trusted",
+        "one_sided": 0.972,
+        "two_sided": 0.913,
+        "bootstrap_90_pct": [
+          95.5,
+          98.64253393665159
+        ],
+        "rows": 200,
+        "checkpoints": 22,
+        "scored_pairs": 1000,
+        "worst_family": "mistral",
+        "worst_family_one_sided": 0.8737,
+        "by_size_band": {
+          "<2B": {
+            "state": "trusted",
+            "checkpoints": 3,
+            "rows": 19,
+            "one_sided": 0.9789473684210527,
+            "boot90": [
+              96.84210526315789,
+              98.94736842105263
+            ]
+          },
+          "2-10B": {
+            "state": "trusted",
+            "checkpoints": 10,
+            "rows": 87,
+            "one_sided": 0.9724137931034482,
+            "boot90": [
+              94.92957746478872,
+              99.04761904761905
+            ]
+          },
+          ">10B": {
+            "state": "trusted",
+            "checkpoints": 9,
+            "rows": 94,
+            "one_sided": 0.9702127659574468,
+            "boot90": [
+              93.89473684210526,
+              99.56521739130434
+            ]
+          }
+        }
+      },
+      "excludes_zero": false,
+      "warning": null
+    },
+    "nvfp4": {
+      "label": "NVFP4 (4-bit float weights + activations)",
+      "n_observations": 68,
+      "n_checkpoints": 5,
+      "n_families": 3,
+      "mean_delta_pp": -1.236,
+      "median_delta_pp": -0.86,
+      "conformal_half_width_pp": 6.406,
+      "interval_90_pp": [
+        -7.64,
+        5.17
+      ],
+      "empirical_band_90_pp": [
+        -5.08,
+        1.87
+      ],
+      "worst_observed_delta_pp": -8.12,
+      "coverage": {
+        "state": "trusted",
+        "one_sided": 0.9676,
+        "two_sided": 0.9382,
+        "bootstrap_90_pct": [
+          92.17391304347827,
+          100.0
+        ],
+        "rows": 68,
+        "checkpoints": 5,
+        "scored_pairs": 340,
+        "worst_family": "llama-3",
+        "worst_family_one_sided": 0.8714,
+        "by_size_band": {
+          "<2B": {
+            "state": "not_measured"
+          },
+          "2-10B": {
+            "state": "insufficient_evidence",
+            "checkpoints": 1,
+            "rows": 14,
+            "one_sided": 0.9714285714285714,
+            "boot90": [
+              97.14285714285714,
+              97.14285714285714
+            ]
+          },
+          ">10B": {
+            "state": "trusted",
+            "checkpoints": 4,
+            "rows": 54,
+            "one_sided": 0.9666666666666667,
+            "boot90": [
+              90.35714285714286,
+              100.0
+            ]
+          }
+        }
+      },
+      "excludes_zero": false,
+      "warning": null
+    },
+    "w4a16": {
+      "label": "W4A16 (4-bit weights, 16-bit activations, GPTQ)",
+      "n_observations": 194,
+      "n_checkpoints": 23,
+      "n_families": 6,
+      "mean_delta_pp": -0.661,
+      "median_delta_pp": -0.61,
+      "conformal_half_width_pp": 2.559,
+      "interval_90_pp": [
+        -3.22,
+        1.9
+      ],
+      "empirical_band_90_pp": [
+        -3.22,
+        1.27
+      ],
+      "worst_observed_delta_pp": -8.86,
+      "coverage": {
+        "state": "trusted",
+        "one_sided": 0.9567,
+        "two_sided": 0.9227,
+        "bootstrap_90_pct": [
+          92.94736842105263,
+          97.93427230046949
+        ],
+        "rows": 194,
+        "checkpoints": 23,
+        "scored_pairs": 970,
+        "worst_family": "qwen2.5",
+        "worst_family_one_sided": 0.9071,
+        "by_size_band": {
+          "<2B": {
+            "state": "insufficient_evidence",
+            "checkpoints": 2,
+            "rows": 11,
+            "one_sided": 0.7636363636363637,
+            "boot90": [
+              68.0,
+              83.33333333333334
+            ]
+          },
+          "2-10B": {
+            "state": "trusted",
+            "checkpoints": 12,
+            "rows": 96,
+            "one_sided": 0.9458333333333333,
+            "boot90": [
+              90.58823529411765,
+              98.01980198019803
+            ]
+          },
+          ">10B": {
+            "state": "trusted",
+            "checkpoints": 9,
+            "rows": 87,
+            "one_sided": 0.993103448275862,
+            "boot90": [
+              98.46153846153847,
+              100.0
+            ]
+          }
+        }
+      },
+      "excludes_zero": false,
+      "warning": null
+    },
+    "w8a16": {
+      "label": "W8A16 (8-bit int weights, 16-bit activations)",
+      "n_observations": 86,
+      "n_checkpoints": 15,
+      "n_families": 4,
+      "mean_delta_pp": -0.23,
+      "median_delta_pp": -0.045,
+      "conformal_half_width_pp": 0.76,
+      "interval_90_pp": [
+        -0.99,
+        0.53
+      ],
+      "empirical_band_90_pp": [
+        -1.26,
+        0.71
+      ],
+      "worst_observed_delta_pp": -3.04,
+      "coverage": {
+        "state": "insufficient_evidence",
+        "one_sided": 0.9186,
+        "two_sided": 0.8674,
+        "bootstrap_90_pct": [
+          79.77011494252874,
+          99.76470588235294
+        ],
+        "rows": 86,
+        "checkpoints": 15,
+        "scored_pairs": 430,
+        "worst_family": "llama-3",
+        "worst_family_one_sided": 0.6818,
+        "by_size_band": {
+          "<2B": {
+            "state": "insufficient_evidence",
+            "checkpoints": 2,
+            "rows": 12,
+            "one_sided": 1.0,
+            "boot90": [
+              100.0,
+              100.0
+            ]
+          },
+          "2-10B": {
+            "state": "trusted",
+            "checkpoints": 8,
+            "rows": 43,
+            "one_sided": 0.9720930232558139,
+            "boot90": [
+              93.33333333333333,
+              100.0
+            ]
+          },
+          ">10B": {
+            "state": "insufficient_evidence",
+            "checkpoints": 5,
+            "rows": 31,
+            "one_sided": 0.8129032258064516,
+            "boot90": [
+              47.27272727272727,
+              100.0
+            ]
+          }
+        }
+      },
+      "excludes_zero": false,
+      "warning": "measured coverage falls to 68% on held-out family 'llama-3', over 4 families of evidence"
+    },
+    "w8a8_int": {
+      "label": "W8A8-INT (8-bit int weights + activations, SmoothQuant)",
+      "n_observations": 195,
+      "n_checkpoints": 24,
+      "n_families": 5,
+      "mean_delta_pp": -0.339,
+      "median_delta_pp": -0.3,
+      "conformal_half_width_pp": 1.319,
+      "interval_90_pp": [
+        -1.66,
+        0.98
+      ],
+      "empirical_band_90_pp": [
+        -2.13,
+        1.13
+      ],
+      "worst_observed_delta_pp": -4.04,
+      "coverage": {
+        "state": "trusted",
+        "one_sided": 0.96,
+        "two_sided": 0.9313,
+        "bootstrap_90_pct": [
+          93.46534653465348,
+          98.32402234636871
+        ],
+        "rows": 195,
+        "checkpoints": 24,
+        "scored_pairs": 975,
+        "worst_family": "mistral",
+        "worst_family_one_sided": 0.8125,
+        "by_size_band": {
+          "<2B": {
+            "state": "insufficient_evidence",
+            "checkpoints": 4,
+            "rows": 29,
+            "one_sided": 0.9448275862068966,
+            "boot90": [
+              84.51612903225806,
+              100.0
+            ]
+          },
+          "2-10B": {
+            "state": "trusted",
+            "checkpoints": 12,
+            "rows": 93,
+            "one_sided": 0.9913978494623656,
+            "boot90": [
+              97.3913043478261,
+              100.0
+            ]
+          },
+          ">10B": {
+            "state": "trusted",
+            "checkpoints": 8,
+            "rows": 73,
+            "one_sided": 0.9260273972602739,
+            "boot90": [
+              88.16901408450704,
+              97.03703703703704
+            ]
+          }
+        }
+      },
+      "excludes_zero": false,
+      "warning": "measured coverage falls to 81% on held-out family 'mistral', over 5 families of evidence"
+    }
+  },
+  "cells_refused": [],
+  "cells_insufficient_evidence": [
+    "fp8|<2B",
+    "nvfp4|2-10B",
+    "w4a16|<2B",
+    "w8a16|<2B",
+    "w8a16|>10B",
+    "w8a8_int|<2B"
+  ],
+  "schemes_refused": [],
+  "schemes_insufficient_evidence": [
+    "w8a16"
+  ]
+}

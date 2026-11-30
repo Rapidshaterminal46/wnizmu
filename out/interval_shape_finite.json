@@ -1,0 +1,10 @@
+{
+  "n_finite": 2240,
+  "conf_coverage": 0.8857142857142857,
+  "conf_width": 3.970269338503694,
+  "emp_coverage": 0.878125,
+  "emp_width": 5.528084821428571,
+  "inf_rows": 784,
+  "inf_share": 0.25925925925925924,
+  "inf_rows_coverage": 1.0
+}
